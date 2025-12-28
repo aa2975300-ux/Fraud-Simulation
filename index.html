@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GOLDEN VENTURE | 專業量化投資終端</title>
+    <style>
+        :root {
+            --gold: #d4af37; --bg: #0b0e14; --card: #151a21;
+            --text: #ffffff; --green: #23d18b; --red: #f85149;
+        }
+        /* 基礎優化 */
+        html { -webkit-text-size-adjust: 100%; box-sizing: border-box; }
+        *, *:before, *:after { box-sizing: inherit; }
+        body { font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif; margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+        
+        .container { max-width: 1100px; margin: 0 auto; width: 100%; padding: 0 15px; }
+
+        /* 頁首導航：修正手機擠壓 */
+        header { position: fixed; top: 0; width: 100%; background: rgba(11,14,20,0.98); z-index: 1000; border-bottom: 1px solid #30363d; }
+        .nav-content { display: flex; justify-content: space-between; align-items: center; height: 60px; }
+        .logo { color: var(--gold); font-weight: bold; font-size: 1.1rem; cursor: pointer; white-space: nowrap; }
+        nav { display: flex; gap: 10px; }
+        nav span { font-size: 0.8rem; color: #888; cursor: pointer; white-space: nowrap; transition: 0.3s; }
+        nav span:hover { color: var(--gold); }
+
+        /* 頁首背景：解決截圖中的重疊問題 */
+        .hero { 
+            padding-top: 100px; /* 給導航預留空間 */
+            padding-bottom: 60px;
+            background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.9)), 
+                        url(image/02.jpg) center/cover;
+            text-align: center;
+            border-bottom: 2px solid var(--gold);
+        }
+        .hero h1 { font-size: 1.8rem; color: var(--gold); margin: 0 0 15px 0; }
+        .hero p { font-size: 0.95rem; margin: 0; opacity: 0.8; padding: 0 20px; }
+
+        @media (min-width: 768px) {
+            .hero { padding-top: 140px; padding-bottom: 100px; }
+            .hero h1 { font-size: 3rem; }
+            .logo { font-size: 1.3rem; }
+            nav { gap: 20px; }
+            nav span { font-size: 0.9rem; }
+        }
+
+        /* 圖表區塊 */
+        .chart-section { margin-top: 20px; }
+        .chart-box { background: #131722; border: 1px solid #30363d; border-radius: 12px; padding: 20px; cursor: pointer; }
+        canvas { width: 100% !important; height: 200px !important; margin: 20px 0; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; text-align: center; border-top: 1px solid #333; padding-top: 15px; }
+        .stat-item span { display: block; font-size: 0.65rem; color: #888; margin-bottom: 5px; }
+        .stat-item b { font-size: 0.75rem; }
+
+        /* 響應式主版型面：解決電腦版怪異感 */
+        .main-content { display: grid; grid-template-columns: 1fr; gap: 25px; margin-top: 25px; padding-bottom: 40px; }
+        @media (min-width: 850px) { .main-content { grid-template-columns: 2.2fr 1fr; } }
+
+        .card { background: var(--card); padding: 25px; border-radius: 12px; border: 1px solid #30363d; cursor: pointer; transition: 0.3s; }
+        .card:hover { border-color: var(--gold); }
+        .review-item { background: #1c2128; padding: 15px; border-radius: 8px; margin-bottom: 12px; border-left: 3px solid var(--gold); font-size: 0.9rem; }
+
+        /* 廣告滑鼠經過反應 */
+        .ad-item { 
+            height: 160px; border-radius: 12px; overflow: hidden; margin-bottom: 20px; 
+            position: relative; cursor: pointer; background: #222; 
+            transition: 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .ad-item:hover { transform: translateY(-10px); box-shadow: 0 15px 30px rgba(0,0,0,0.5); }
+        .ad-item img { width: 100%; height: 100%; object-fit: cover; opacity: 0.6; }
+        .ad-label { position: absolute; bottom: 0; background: rgba(0,0,0,0.8); width: 100%; padding: 12px; font-size: 0.85rem; color: var(--gold); text-align: center; font-weight: bold; }
+
+        /* 警告頁面：純文字簡約版 */
+        .scam-page { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: #700; color: white; display: none; 
+            flex-direction: column; justify-content: center; align-items: center; 
+            z-index: 9999; text-align: center; padding: 30px; 
+        }
+        .scam-page h1 { font-size: 2.2rem; margin-bottom: 20px; }
+        .scam-page p { max-width: 500px; line-height: 1.8; font-size: 1.1rem; margin-bottom: 30px; }
+        .scam-btn { padding: 15px 40px; cursor: pointer; font-weight: bold; border: none; border-radius: 8px; background: white; color: #700; font-size: 1rem; }
+
+        /* 對話框 */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: none; justify-content: center; align-items: center; z-index: 2000; padding: 20px; }
+        .chat-box { background: white; color: #333; width: 100%; max-width: 380px; border-radius: 15px; overflow: hidden; }
+        .chat-btn { display: block; background: #25d366; color: white; text-align: center; padding: 18px; font-weight: bold; text-decoration: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container nav-content">
+        <div class="logo" onclick="openChat('sys')">GOLDEN VENTURE</div>
+        <nav>
+            <span onclick="openChat('chart')">市場數據</span>
+            <span onclick="openChat('invest')">智能策略</span>
+            <span onclick="openChat('ad1')">客服</span>
+        </nav>
+    </div>
+</header>
+
+<div class="hero" onclick="openChat('invest')">
+    <div class="container">
+        <h1>AI 智能量化終端</h1>
+        <p>專業、安全、穩定的去中心化獲利協議</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="chart-section">
+        <div class="chart-box" onclick="openChat('chart')">
+            <div style="display:flex; justify-content:space-between; align-items: center;">
+                <b style="font-size: 1rem;">BTC / USDT <span style="font-weight:normal; font-size:0.75rem; color:#888;">(Live)</span></b>
+                <b style="color:var(--green); font-size: 1.1rem;">87,923.00 <small>+0.15%</small></b>
+            </div>
+            <canvas id="cryptoChart"></canvas>
+            <div class="stats-grid">
+                <div class="stat-item"><span>1天</span><b style="color:var(--green)">+0.15%</b></div>
+                <div class="stat-item"><span>1月</span><b style="color:var(--red)">-3.73%</b></div>
+                <div class="stat-item"><span>1年</span><b style="color:var(--green)">+142%</b></div>
+                <div class="stat-item"><span>所有時間</span><b style="color:var(--green)">806K%</b></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="left-col">
+            <div class="card" onclick="openChat('invest')">
+                <h3 style="color:var(--gold); margin:0 0 12px 0; font-size: 1.2rem;">🚀 AI 智能套利 A100</h3>
+                <p style="font-size: 0.9rem; color: #ccc; line-height: 1.7;">利用全球交易所暗池流動性價差實現自動高頻交易。首存 1000 USDT 起，保本保息，利潤每日結算。</p>
+                <span style="color: var(--green); font-weight: bold; font-size: 0.95rem;">[ 預期月收益 18% - 45% ]</span>
+            </div>
+
+            <h4 style="color:var(--gold); border-bottom: 1px solid #333; padding: 25px 0 10px 0; margin: 0;">社群口碑見證</h4>
+            <div style="margin-top: 15px;">
+                <div class="review-item" onclick="openChat('sys')">
+                    <b style="color:var(--gold)">林大為</b>: 「半年來被動收入超穩定，提現速度真的很快！」
+                </div>
+                <div class="review-item" onclick="openChat('sys')">
+                    <b style="color:var(--gold)">陳小姐</b>: 「跟著老師買波段真的很準，幫家裡還完貸款了。」
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="ad-item" onclick="openChat('ad1')">
+                <img src="image/03.jpg">
+                <div class="ad-label">🎉 新人首充領 $200 加碼</div>
+            </div>
+            <div class="ad-item" onclick="openChat('ad2')">
+                <img src="image/01.jpg">
+                <div class="ad-label">💎 VIP 一對一代操名額</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modal" class="modal">
+    <div class="chat-box">
+        <div id="chatH" style="background:#075e54; color:white; padding:15px; font-weight:bold;">新訊息</div>
+        <div id="chatB" style="padding:25px; color:#333; line-height: 1.7;"></div>
+        <div class="chat-btn" onclick="triggerScam()">立即參與領取獎勵 >></div>
+    </div>
+</div>
+
+<div id="scam" class="scam-page">
+    <h1>🚨 偵測到高度詐騙風險</h1>
+    <p id="reason"></p>
+    <button class="scam-btn" onclick="location.reload()">重新體驗並學習辨識</button>
+</div>
+
+<script>
+    const canvas = document.getElementById('cryptoChart');
+    const ctx = canvas.getContext('2d');
+    
+    function resizeCanvas() {
+        const box = canvas.parentElement;
+        canvas.width = box.clientWidth - 40;
+        canvas.height = 200;
+        drawChart();
+    }
+
+    function drawChart() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = '#232731'; ctx.lineWidth = 1;
+        for(let i=0; i<5; i++) { ctx.beginPath(); ctx.moveTo(0, i*50); ctx.lineTo(canvas.width, i*50); ctx.stroke(); }
+        const points = [180, 150, 160, 110, 130, 80, 100, 50, 65, 30];
+        const step = canvas.width / (points.length - 1);
+        const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        grad.addColorStop(0, 'rgba(35, 209, 139, 0.3)'); grad.addColorStop(1, 'rgba(35, 209, 139, 0)');
+        ctx.beginPath(); ctx.moveTo(0, points[0]);
+        for(let i=1; i<points.length; i++) ctx.lineTo(i*step, points[i]);
+        ctx.lineTo(canvas.width, canvas.height); ctx.lineTo(0, canvas.height); ctx.fillStyle = grad; ctx.fill();
+        ctx.strokeStyle = '#23d18b'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(0, points[0]);
+        for(let i=1; i<points.length; i++) ctx.lineTo(i*step, points[i]);
+        ctx.stroke();
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    const data = {
+        chart: { h: "分析師 - 曉峰老師", b: "「圖表顯示主力已進場。這是最後的黃金買點。進群我帶你佈局下一波！」", r: "詐騙集團常利用看起來專業的圖表誘導。任何標榜能精準預測市場的老師都是為了騙取本金。" },
+        invest: { h: "量化助手", b: "「恭喜！首存 1000 USDT 即可獲得保證回報方案，每日利潤自動到帳。」", r: "保證獲利是典型的陷阱。當你想提現時，他們會以稅金或解凍金為由要求更多匯款。" },
+        ad1: { h: "客服中心", b: "「新人獎勵領取通知：點擊下方連結聯繫客服，完成驗證即領 $200！」", r: "利用免費領錢吸引你點擊釣魚連結，目的是獲取你的個資及錢包私鑰。" },
+        ad2: { h: "VIP 顧問", b: "「VIP 私人代操服務名額僅限 3 名。利潤對半分成，您無需操作。」", r: "代操盤最危險。一旦給出權限或密鑰，對方會迅速轉走所有資產。" },
+        sys: { h: "系統通知", b: "「帳戶偵測到登入異常。請重新輸入助記詞以進行身分驗證。」", r: "正規平台絕不會索要助記詞。給出後錢包會被瞬間清空。" }
+    };
+
+    function openChat(key) {
+        document.getElementById('chatH').innerText = "新訊息：" + data[key].h;
+        document.getElementById('chatB').innerText = data[key].b;
+        document.getElementById('reason').innerText = data[key].r;
+        document.getElementById('modal').style.display = 'flex';
+    }
+
+    function triggerScam() {
+        document.getElementById('modal').style.display = 'none';
+        document.getElementById('scam').style.display = 'flex';
+    }
+
+    window.onclick = e => { if(e.target.id === 'modal') e.target.style.display = 'none'; }
+</script>
+
+</body>
+</html>
